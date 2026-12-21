@@ -20,19 +20,28 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import json, urllib.request, hashlib, os
+          import json, urllib.request, hashlib
           relay = json.load(open('apk-relay.json', encoding='utf-8'))
           if not relay.get('url','').startswith('https://'):
               raise SystemExit('missing relay url')
-          req = urllib.request.Request(relay['url'], headers={'User-Agent': 'Mozilla/5.0'})
+          req = urllib.request.Request(relay['url'], headers={'User-Agent': 'curl/8.5.0'})
           with urllib.request.urlopen(req, timeout=300) as r, open('newclass.apk','wb') as f:
-              f.write(r.read())
-          data = open('newclass.apk','rb').read()
-          if hashlib.sha256(data).hexdigest() != relay['sha256']:
-              raise SystemExit('apk sha256 mismatch')
-          if len(data) != int(relay['size']):
-              raise SystemExit('apk size mismatch')
-          print('verified apk', len(data))
+              while True:
+                  chunk = r.read(1024 * 1024)
+                  if not chunk:
+                      break
+                  f.write(chunk)
+          h = hashlib.sha256()
+          size = 0
+          with open('newclass.apk','rb') as f:
+              for chunk in iter(lambda: f.read(1024 * 1024), b''):
+                  h.update(chunk)
+                  size += len(chunk)
+          if h.hexdigest() != relay['sha256']:
+              raise SystemExit('apk sha256 mismatch: %s size=%d' % (h.hexdigest(), size))
+          if size != int(relay['size']):
+              raise SystemExit('apk size mismatch: %d' % size)
+          print('verified apk', size)
           PY
       - name: Publish rolling release latest
         env:
