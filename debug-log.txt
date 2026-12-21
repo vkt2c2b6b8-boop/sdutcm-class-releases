@@ -1,9 +1,0 @@
-=== filebin ===
-http=200 size=5414 url=https://filebin.net/sdutcm-ae47fafec999/sdutcm-class-apk.bin
-5414 /tmp/f.bin
-8124c7f9b65e045f12551db798b420250cd7aa2cdc47063a842f7f2543e1daa9  /tmp/f.bin
-<!doctype html> <html lang="en">     <head>         <meta charset="utf-8">         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">         <meta name="description" content="Convenient file sharing. Registration is not required. Large files are supported.">         <meta name="author" content="Espen Braastad">         <link rel="icon" href="/static/img/favicon
-=== runs ===
-completed	failure	release: point relay to working filebin mirror for 1.10.0	Publish APK	main	push	50884151957	11s	2026-12-21T19:46:53Z
-completed	failure	release: 山中医课表 1.10.0	Publish APK	main	push	50880496593	11s	2026-12-21T19:27:10Z
-completed	failure	docs: initialize release repository	Publish APK	main	push	50877512821	10s	2026-12-21T19:11:14Z
