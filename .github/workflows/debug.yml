@@ -1,0 +1,37 @@
+name: Debug publish
+
+on:
+  push:
+    paths:
+      - .github/workflows/debug.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Capture log
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo '=== runs ==='
+            gh run list --repo "$GITHUB_REPOSITORY" --workflow publish.yml --limit 5 || true
+            run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow publish.yml --limit 1 --json databaseId --jq '.[0].databaseId' || true)
+            if [ -n "$run_id" ]; then
+              echo "run=$run_id"
+              gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --log-failed || true
+              gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --json status,conclusion,jobs || true
+            fi
+          } > debug-log.txt 2>&1
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add debug-log.txt
+          git commit -m 'ci: debug log' || true
+          git pull --rebase origin main || true
+          git push origin HEAD:main || true
