@@ -1,26 +1,27 @@
 === runs ===
+completed	failure	release: point relay to working filebin mirror for 1.10.0	Publish APK	main	push	50884151957	11s	2026-12-21T19:46:53Z
 completed	failure	release: 山中医课表 1.10.0	Publish APK	main	push	50880496593	11s	2026-12-21T19:27:10Z
 completed	failure	docs: initialize release repository	Publish APK	main	push	50877512821	10s	2026-12-21T19:11:14Z
-run=50880496593
-publish	Download and verify APK	﻿2026-12-21T19:27:18.3117270Z ##[group]Run set -euo pipefail
-publish	Download and verify APK	2026-12-21T19:27:18.3117947Z ^[[36;1mset -euo pipefail^[[0m
-publish	Download and verify APK	2026-12-21T19:27:18.3118487Z ^[[36;1mpython3 - <<'PY'^[[0m
-publish	Download and verify APK	2026-12-21T19:27:18.3118984Z ^[[36;1mimport json, urllib.request, hashlib, os^[[0m
-publish	Download and verify APK	2026-12-21T19:27:18.3119640Z ^[[36;1mrelay = json.load(open('apk-relay.json', encoding='utf-8'))^[[0m
-publish	Download and verify APK	2026-12-21T19:27:18.3120508Z ^[[36;1mif not relay.get('url','').startswith('https://'):^[[0m
-publish	Download and verify APK	2026-12-21T19:27:18.3121232Z ^[[36;1m    raise SystemExit('missing relay url')^[[0m
-publish	Download and verify APK	2026-12-21T19:27:18.3122029Z ^[[36;1mreq = urllib.request.Request(relay['url'], headers={'User-Agent': 'Mozilla/5.0'})^[[0m
-publish	Download and verify APK	2026-12-21T19:27:18.3123214Z ^[[36;1mwith urllib.request.urlopen(req, timeout=300) as r, open('newclass.apk','wb') as f:^[[0m
-publish	Download and verify APK	2026-12-21T19:27:18.3124065Z ^[[36;1m    f.write(r.read())^[[0m
-publish	Download and verify APK	2026-12-21T19:27:18.3124591Z ^[[36;1mdata = open('newclass.apk','rb').read()^[[0m
-publish	Download and verify APK	2026-12-21T19:27:18.3125233Z ^[[36;1mif hashlib.sha256(data).hexdigest() != relay['sha256']:^[[0m
-publish	Download and verify APK	2026-12-21T19:27:18.3126035Z ^[[36;1m    raise SystemExit('apk sha256 mismatch')^[[0m
-publish	Download and verify APK	2026-12-21T19:27:18.3126838Z ^[[36;1mif len(data) != int(relay['size']):^[[0m
-publish	Download and verify APK	2026-12-21T19:27:18.3127460Z ^[[36;1m    raise SystemExit('apk size mismatch')^[[0m
-publish	Download and verify APK	2026-12-21T19:27:18.3128017Z ^[[36;1mprint('verified apk', len(data))^[[0m
-publish	Download and verify APK	2026-12-21T19:27:18.3128528Z ^[[36;1mPY^[[0m
-publish	Download and verify APK	2026-12-21T19:27:18.3153319Z shell: /usr/bin/bash -e {0}
-publish	Download and verify APK	2026-12-21T19:27:18.3153967Z ##[endgroup]
-publish	Download and verify APK	2026-12-21T19:27:19.0717499Z apk sha256 mismatch
-publish	Download and verify APK	2026-12-21T19:27:19.0820742Z ##[error]Process completed with exit code 1.
-{"conclusion":"failure","jobs":[{"completedAt":"2026-12-21T19:27:21Z","conclusion":"failure","databaseId":157050535463,"name":"publish","startedAt":"2026-12-21T19:27:16Z","status":"completed","steps":[{"completedAt":"2026-12-21T19:27:17Z","conclusion":"success","name":"Set up job","number":1,"startedAt":"2026-12-21T19:27:17Z","status":"completed"},{"completedAt":"2026-12-21T19:27:18Z","conclusion":"success","name":"Run actions/checkout@v4","number":2,"startedAt":"2026-12-21T19:27:17Z","status":"completed"},{"completedAt":"2026-12-21T19:27:19Z","conclusion":"failure","name":"Download and verify APK","number":3,"startedAt":"2026-12-21T19:27:18Z","status":"completed"},{"completedAt":"2026-12-21T19:27:19Z","conclusion":"skipped","name":"Publish rolling release latest","number":4,"startedAt":"2026-12-21T19:27:19Z","status":"completed"},{"completedAt":"2026-12-21T19:27:19Z","conclusion":"success","name":"Post Run actions/checkout@v4","number":8,"startedAt":"2026-12-21T19:27:19Z","status":"completed"},{"completedAt":"2026-12-21T19:27:19Z","conclusion":"success","name":"Complete job","number":9,"startedAt":"2026-12-21T19:27:19Z","status":"completed"}],"url":"https://github.com/vkt2c2b6b8-boop/sdutcm-class-releases/actions/runs/50880496593/job/157050535463"}],"status":"completed"}
+run=50884151957
+publish	Download and verify APK	﻿2026-12-21T19:47:01.6904356Z ##[group]Run set -euo pipefail
+publish	Download and verify APK	2026-12-21T19:47:01.6905467Z ^[[36;1mset -euo pipefail^[[0m
+publish	Download and verify APK	2026-12-21T19:47:01.6906108Z ^[[36;1mpython3 - <<'PY'^[[0m
+publish	Download and verify APK	2026-12-21T19:47:01.6906815Z ^[[36;1mimport json, urllib.request, hashlib, os^[[0m
+publish	Download and verify APK	2026-12-21T19:47:01.6907946Z ^[[36;1mrelay = json.load(open('apk-relay.json', encoding='utf-8'))^[[0m
+publish	Download and verify APK	2026-12-21T19:47:01.6909434Z ^[[36;1mif not relay.get('url','').startswith('https://'):^[[0m
+publish	Download and verify APK	2026-12-21T19:47:01.6910469Z ^[[36;1m    raise SystemExit('missing relay url')^[[0m
+publish	Download and verify APK	2026-12-21T19:47:01.6911833Z ^[[36;1mreq = urllib.request.Request(relay['url'], headers={'User-Agent': 'Mozilla/5.0'})^[[0m
+publish	Download and verify APK	2026-12-21T19:47:01.6913677Z ^[[36;1mwith urllib.request.urlopen(req, timeout=300) as r, open('newclass.apk','wb') as f:^[[0m
+publish	Download and verify APK	2026-12-21T19:47:01.6915164Z ^[[36;1m    f.write(r.read())^[[0m
+publish	Download and verify APK	2026-12-21T19:47:01.6915875Z ^[[36;1mdata = open('newclass.apk','rb').read()^[[0m
+publish	Download and verify APK	2026-12-21T19:47:01.6916904Z ^[[36;1mif hashlib.sha256(data).hexdigest() != relay['sha256']:^[[0m
+publish	Download and verify APK	2026-12-21T19:47:01.6917978Z ^[[36;1m    raise SystemExit('apk sha256 mismatch')^[[0m
+publish	Download and verify APK	2026-12-21T19:47:01.6918892Z ^[[36;1mif len(data) != int(relay['size']):^[[0m
+publish	Download and verify APK	2026-12-21T19:47:01.6919727Z ^[[36;1m    raise SystemExit('apk size mismatch')^[[0m
+publish	Download and verify APK	2026-12-21T19:47:01.6920587Z ^[[36;1mprint('verified apk', len(data))^[[0m
+publish	Download and verify APK	2026-12-21T19:47:01.6921316Z ^[[36;1mPY^[[0m
+publish	Download and verify APK	2026-12-21T19:47:01.6958821Z shell: /usr/bin/bash -e {0}
+publish	Download and verify APK	2026-12-21T19:47:01.6959497Z ##[endgroup]
+publish	Download and verify APK	2026-12-21T19:47:02.3123671Z apk sha256 mismatch
+publish	Download and verify APK	2026-12-21T19:47:02.3214298Z ##[error]Process completed with exit code 1.
+{"conclusion":"failure","jobs":[{"completedAt":"2026-12-21T19:47:03Z","conclusion":"failure","databaseId":157063215487,"name":"publish","startedAt":"2026-12-21T19:47:00Z","status":"completed","steps":[{"completedAt":"2026-12-21T19:47:01Z","conclusion":"success","name":"Set up job","number":1,"startedAt":"2026-12-21T19:47:00Z","status":"completed"},{"completedAt":"2026-12-21T19:47:01Z","conclusion":"success","name":"Run actions/checkout@v4","number":2,"startedAt":"2026-12-21T19:47:01Z","status":"completed"},{"completedAt":"2026-12-21T19:47:02Z","conclusion":"failure","name":"Download and verify APK","number":3,"startedAt":"2026-12-21T19:47:01Z","status":"completed"},{"completedAt":"2026-12-21T19:47:02Z","conclusion":"skipped","name":"Publish rolling release latest","number":4,"startedAt":"2026-12-21T19:47:02Z","status":"completed"},{"completedAt":"2026-12-21T19:47:02Z","conclusion":"success","name":"Post Run actions/checkout@v4","number":8,"startedAt":"2026-12-21T19:47:02Z","status":"completed"},{"completedAt":"2026-12-21T19:47:02Z","conclusion":"success","name":"Complete job","number":9,"startedAt":"2026-12-21T19:47:02Z","status":"completed"}],"url":"https://github.com/vkt2c2b6b8-boop/sdutcm-class-releases/actions/runs/50884151957/job/157063215487"}],"status":"completed"}
