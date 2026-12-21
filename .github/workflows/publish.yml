@@ -1,0 +1,51 @@
+name: Publish APK
+
+on:
+  push:
+    paths:
+      - apk-relay.json
+      - version.json
+      - .github/workflows/publish.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify APK
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, urllib.request, hashlib, os
+          relay = json.load(open('apk-relay.json', encoding='utf-8'))
+          if not relay.get('url','').startswith('https://'):
+              raise SystemExit('missing relay url')
+          req = urllib.request.Request(relay['url'], headers={'User-Agent': 'Mozilla/5.0'})
+          with urllib.request.urlopen(req, timeout=300) as r, open('newclass.apk','wb') as f:
+              f.write(r.read())
+          data = open('newclass.apk','rb').read()
+          if hashlib.sha256(data).hexdigest() != relay['sha256']:
+              raise SystemExit('apk sha256 mismatch')
+          if len(data) != int(relay['size']):
+              raise SystemExit('apk size mismatch')
+          print('verified apk', len(data))
+          PY
+      - name: Publish rolling release latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          NOTES=$(python3 -c "import json; print(json.load(open('version.json', encoding='utf-8')).get('notes',''))")
+          if ! gh release view latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create latest newclass.apk version.json --repo "$GITHUB_REPOSITORY" --title "山中医课表 latest" --notes "$NOTES" --latest
+          else
+            for i in 1 2 3 4 5; do
+              if gh release upload latest newclass.apk version.json --repo "$GITHUB_REPOSITORY" --clobber; then break; fi
+              sleep $((i * 10))
+            done
+            gh release edit latest --repo "$GITHUB_REPOSITORY" --title "山中医课表 latest" --notes "$NOTES" --latest
+          fi
