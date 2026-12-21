@@ -20,14 +20,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           {
+            echo '=== filebin ==='
+            curl -sSL --max-time 120 -A 'Mozilla/5.0' -o /tmp/f.bin -w 'http=%{http_code} size=%{size_download} url=%{url_effective}\n' 'https://filebin.net/sdutcm-ae47fafec999/sdutcm-class-apk.bin' || true
+            wc -c /tmp/f.bin || true
+            sha256sum /tmp/f.bin || true
+            head -c 400 /tmp/f.bin | tr '\n' ' '; echo
             echo '=== runs ==='
-            gh run list --repo "$GITHUB_REPOSITORY" --workflow publish.yml --limit 5 || true
-            run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow publish.yml --limit 1 --json databaseId --jq '.[0].databaseId' || true)
-            if [ -n "$run_id" ]; then
-              echo "run=$run_id"
-              gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --log-failed || true
-              gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --json status,conclusion,jobs || true
-            fi
+            gh run list --repo "$GITHUB_REPOSITORY" --workflow publish.yml --limit 3 || true
           } > debug-log.txt 2>&1
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -35,4 +34,4 @@ jobs:
           git commit -m 'ci: debug log' || true
           git pull --rebase origin main || true
           git push origin HEAD:main || true
-# refresh 2
+# refresh 3
