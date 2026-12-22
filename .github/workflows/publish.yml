@@ -14,29 +14,55 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - name: Install Playwright
+        run: |
+          python3 -m pip install --quiet playwright
+          python3 -m playwright install --with-deps chromium
       - name: Download and verify APK
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import json, urllib.request, hashlib
+          import asyncio, hashlib, json, os, urllib.request
           relay = json.load(open('apk-relay.json', encoding='utf-8'))
-          if not relay.get('url','').startswith('https://'):
-              raise SystemExit('missing relay url')
-          req = urllib.request.Request(relay['url'], headers={'User-Agent': 'curl/8.5.0'})
-          with urllib.request.urlopen(req, timeout=300) as r, open('newclass.apk','wb') as f:
-              while True:
-                  chunk = r.read(1024 * 1024)
-                  if not chunk:
-                      break
-                  f.write(chunk)
+          if relay.get('gofileCode'):
+              from playwright.async_api import async_playwright
+              async def fetch():
+                  async with async_playwright() as p:
+                      browser = await p.chromium.launch(headless=True, args=['--no-sandbox'])
+                      ctx = await browser.new_context(
+                          accept_downloads=True,
+                          locale='en-US',
+                          user_agent='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+                      )
+                      page = await ctx.new_page()
+                      await page.goto('https://gofile.io/d/' + relay['gofileCode'], wait_until='domcontentloaded', timeout=60000)
+                      await page.wait_for_timeout(6000)
+                      async with page.expect_download(timeout=180000) as di:
+                          await page.get_by_text('Download', exact=True).first.click()
+                      download = await di.value
+                      await download.save_as('newclass.apk')
+                      await browser.close()
+              asyncio.run(fetch())
+          else:
+              if not relay.get('url','').startswith('https://'):
+                  raise SystemExit('missing relay url')
+              req = urllib.request.Request(relay['url'], headers={'User-Agent': 'curl/8.5.0'})
+              with urllib.request.urlopen(req, timeout=300) as r, open('newclass.apk','wb') as f:
+                  while True:
+                      chunk = r.read(1024 * 1024)
+                      if not chunk:
+                          break
+                      f.write(chunk)
           h = hashlib.sha256()
           size = 0
           with open('newclass.apk','rb') as f:
               for chunk in iter(lambda: f.read(1024 * 1024), b''):
                   h.update(chunk)
                   size += len(chunk)
+          print('downloaded size=%d sha256=%s' % (size, h.hexdigest()))
           if h.hexdigest() != relay['sha256']:
               raise SystemExit('apk sha256 mismatch: %s size=%d' % (h.hexdigest(), size))
           if size != int(relay['size']):
@@ -52,9 +78,11 @@ jobs:
           if ! gh release view latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release create latest newclass.apk version.json --repo "$GITHUB_REPOSITORY" --title "山中医课表 latest" --notes "$NOTES" --latest
           else
+            uploaded=0
             for i in 1 2 3 4 5; do
-              if gh release upload latest newclass.apk version.json --repo "$GITHUB_REPOSITORY" --clobber; then break; fi
+              if gh release upload latest newclass.apk version.json --repo "$GITHUB_REPOSITORY" --clobber; then uploaded=1; break; fi
               sleep $((i * 10))
             done
+            test "$uploaded" = 1
             gh release edit latest --repo "$GITHUB_REPOSITORY" --title "山中医课表 latest" --notes "$NOTES" --latest
           fi
